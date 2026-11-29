@@ -63,8 +63,8 @@ export function renderBottomNav(): string {
     <button type="button" class="nav-item" id="nav-exam" onclick="App.startExam()">
       <svg class="ui-icon"><use href="#i-exam"/></svg><span>آزمون</span>
     </button>
-    <button type="button" class="nav-item" id="nav-signs" onclick="App.showScreen('signs')">
-      <svg class="ui-icon"><use href="#i-sign"/></svg><span>تابلوها</span>
+    <button type="button" class="nav-item" id="nav-topics" onclick="App.showScreen('topics')">
+      <svg class="ui-icon"><use href="#i-graduation"/></svg><span>آموزش</span>
     </button>
     <button type="button" class="nav-item" id="nav-vocab" onclick="App.showScreen('vocab')">
       <svg class="ui-icon"><use href="#i-book"/></svg><span>لغات</span>
