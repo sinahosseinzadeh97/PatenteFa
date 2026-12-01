@@ -920,6 +920,9 @@
       ruleLine(content.rule);
   }
 
+  // Shared with the trap drill (public/js/traps.js) so both render a statement the same way.
+  App.lessonHtml = { chunks: chunksHtml, rule: ruleLine, verdict: verdictPill };
+
   App.revealTrap = function(id, btn) {
     var box = document.getElementById(id);
     if (!box) return;
