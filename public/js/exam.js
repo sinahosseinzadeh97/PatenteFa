@@ -589,18 +589,56 @@
     App.speakItalian(document.getElementById('exam-question-text').textContent);
   };
 
-  // Shared by the exam runner and lessons (Web Speech it-IT voice, §10).
-  App.speakItalian = function(text) {
+  // Chrome fills the voice list lazily; ask once now so it is ready on first tap.
+  if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+
+  // Shared by the exam runner, lessons and reels (§10). The device's own Italian
+  // voice is free, so it wins when one is listed. utt.lang alone is a hint many
+  // engines ignore (they read with the default, usually English, voice), so the
+  // voice is set explicitly. No Italian voice listed (Android Telegram lists
+  // none) → Italian audio rendered server-side by /api/tts.
+  let serverAudio = null;
+  App.speakItalian = function(text, onDone) {
     if (!text) return;
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utt = new SpeechSynthesisUtterance(text);
-      utt.lang = 'it-IT'; utt.rate = 0.9;
-      window.speechSynthesis.speak(utt);
-    } else {
-      App.toast('پخش صدا روی این دستگاه پشتیبانی نمی‌شود');
+    if (serverAudio) {
+      serverAudio.pause();
+      serverAudio.onended(); // pause() fires no 'ended': release the old clip and reset its button
+      serverAudio = null;
     }
+    const synth = window.speechSynthesis;
+    const voice = synth && synth.getVoices().find(function(v) { return /^it([-_]|$)/i.test(v.lang); });
+    if (!voice) { playServerItalian(text, onDone); return; }
+    synth.cancel();
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.lang = 'it-IT'; utt.rate = 0.9; utt.voice = voice;
+    if (onDone) utt.onend = utt.onerror = onDone;
+    synth.speak(utt);
   };
+
+  async function playServerItalian(text, onDone) {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    let notice = 'پخش صدای ایتالیایی ممکن نشد';
+    try {
+      const res = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Telegram-InitData': initData },
+        body: JSON.stringify({ text: text }),
+      });
+      if (res.status === 429) notice = (await res.json()).error || notice; // daily cap: server text is Persian
+      if (!res.ok) throw new Error('tts ' + res.status);
+      const url = URL.createObjectURL(await res.blob());
+      const audio = new Audio(url);
+      serverAudio = audio;
+      audio.onended = audio.onerror = function() {
+        URL.revokeObjectURL(url);
+        if (onDone) onDone();
+      };
+      await audio.play();
+    } catch (e) {
+      App.toast(notice);
+      if (onDone) onDone();
+    }
+  }
 
   // ── §15.3 AI Panel — three independent tabs ──────────────────────────────────
   // features.md §19.2 user override: all three tabs, including the verdict, are

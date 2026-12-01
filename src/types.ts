@@ -16,6 +16,8 @@ export interface AppEnv {
   /** §20.1: model for image (sign/diagram) questions. Default gpt-4o — mini misreads signs. */
   OPENAI_VISION_MODEL?: string;
   OPENAI_REVIEW_MODEL?: string;
+  /** Italian audio for WebViews without an Italian voice (src/api/tts.ts). Unset = route answers 503. */
+  ELEVENLABS_API_KEY?: string;
   ALLOWED_TELEGRAM_USER_IDS: string;
   /** The only Telegram account allowed to open or call the admin dashboard. */
   PRIMARY_ADMIN_TELEGRAM_USER_ID?: string;
