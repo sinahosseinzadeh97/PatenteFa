@@ -342,7 +342,7 @@ export const lessonCorsiaTornantiIncrocio: Lesson = {
         { it: "di CURVA o DOPPIA CURVA", fa: "پیچ یا پیچِ دوتایی" },
       ],
       translation: "پنلِ تکمیلیِ شکلِ (B) ممکن است زیرِ تابلوی پیچ یا پیچِ دوتایی باشد.",
-      why: "درست است (قدم ۲). «3 tornanti» خطرِ پیچ را دقیق‌تر می‌کند.",
+      why: "درست است (قدم ۲). «CURVA» و «DOPPIA CURVA» با حروفِ بزرگ اسمِ تابلوست، نه تعدادِ پیچ‌ها. «3 tornanti» زیرِ همین تابلوها می‌آید و می‌گوید چند پیچِ سنجاقی پشتِ سرِ هم است.",
       rule: "DPR 495/1992 art. 83 c.10",
       conceptStep: 2,
     },
