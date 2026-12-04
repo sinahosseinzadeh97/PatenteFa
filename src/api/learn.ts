@@ -103,6 +103,26 @@ function lessonPosition(chapter: Chapter, lesson: Lesson) {
   return { index: lesson.review ? null : lessons.indexOf(lesson) + 1, total: lessons.length, review: lesson.review === true };
 }
 
+/**
+ * Bank figure numbers whose image is the very same picture as another's (compared pixel by pixel, Dec 2026).
+ * A lesson still lists every number it uses; its gallery shows the picture once.
+ */
+const SAME_PICTURE: Readonly<Record<number, number>> = { 659: 657, 929: 927, 967: 927 };
+
+/** One gallery tile per picture: the first number the lesson lists, plus the other numbers that show the same picture. */
+function figureGallery(figures: number[]) {
+  const tiles = new Map<number, number[]>();
+  for (const n of figures) {
+    const picture = SAME_PICTURE[n] ?? n;
+    tiles.set(picture, [...(tiles.get(picture) ?? []), n]);
+  }
+  const groups = [...tiles.values()];
+  return {
+    figures: groups.map((group) => group[0]),
+    figureAliases: Object.fromEntries(groups.filter((group) => group.length > 1).map(([first, ...rest]) => [first, rest])),
+  };
+}
+
 /** A chapter is complete once every lesson in it, the review included, is completed. */
 function chapterCompleted(chapter: Chapter, completed: Set<string>): boolean {
   return chapter.lessons.every((l) => completed.has(l.id));
@@ -198,7 +218,7 @@ learn.get("/lessons/:lessonId", async (c) => {
       titleIt: lesson.titleIt,
       minutes: lesson.minutes,
       signs: lesson.signs,
-      figures: lesson.figures ?? [],
+      ...figureGallery(lesson.figures ?? []),
       steps: lesson.steps,
       stepCount: lesson.steps.length + practice.questions.length + 1,
       practice: practice.questions.map(({ content, row }) => ({
