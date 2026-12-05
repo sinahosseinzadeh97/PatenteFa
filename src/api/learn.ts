@@ -7,6 +7,7 @@
  *   GET  /api/learn                          every chapter's route + today's path
  *   GET  /api/learn/glossary                 chapter 0 word list + which of its terms this user saved
  *   GET  /api/learn/traps                    one trap-drill round (content only, nothing stored)
+ *   GET  /api/learn/practical                one examiner-command drill round + which commands this user saved
  *   GET  /api/learn/lessons/:lessonId        lesson content + this user's progress
  *   POST /api/learn/lessons/:lessonId/progress   { step }            (monotonic)
  *   POST /api/learn/lessons/:lessonId/answer     { questionId, answer } (first answer wins)
@@ -40,6 +41,7 @@ import {
   saveLessonStep,
 } from "../db/learning-queries.js";
 import { GLOSSARY } from "../content/glossary.js";
+import { COMMAND_SETS } from "../content/practical.js";
 import { getQuestionById, getVocabItems, replaceActiveExamSession } from "../db/queries.js";
 import {
   PRACTICE_SET_SIZE,
@@ -51,6 +53,7 @@ import {
   resolvePracticeQuestions,
   summarizeLessons,
 } from "../lib/learning.js";
+import { practicalRound } from "../lib/practical-drill.js";
 import { nextMorningISO } from "../lib/srs.js";
 import { buildTrapPool, trapRound } from "../lib/trap-drill.js";
 import { RETIRED_QUESTIONS } from "../content/retired-questions.js";
@@ -60,6 +63,7 @@ const learn = new Hono<{ Bindings: AppEnv; Variables: AppVariables }>();
 
 const GLOSSARY_TERMS = new Set(GLOSSARY.flatMap((group) => group.terms.map((term) => term.it)));
 const TRAP_POOL = buildTrapPool(CHAPTERS, new Set(RETIRED_QUESTIONS.map((q) => q.sourceId)));
+const COMMAND_TERMS = new Set(COMMAND_SETS.flatMap((set) => set.commands.map((command) => command.it)));
 
 /** The explorer's numbers, computed once per isolate from the tested model. */
 const STOPPING_MODEL = {
@@ -105,6 +109,26 @@ function courseCompleted(completed: Set<string>): boolean {
 function lessonPosition(chapter: Chapter, lesson: Lesson) {
   const lessons = chapter.lessons.filter((l) => !l.review);
   return { index: lesson.review ? null : lessons.indexOf(lesson) + 1, total: lessons.length, review: lesson.review === true };
+}
+
+/**
+ * Bank figure numbers whose image is the very same picture as another's (compared pixel by pixel, Dec 2026).
+ * A lesson still lists every number it uses; its gallery shows the picture once.
+ */
+const SAME_PICTURE: Readonly<Record<number, number>> = { 659: 657, 929: 927, 967: 927 };
+
+/** One gallery tile per picture: the first number the lesson lists, plus the other numbers that show the same picture. */
+function figureGallery(figures: number[]) {
+  const tiles = new Map<number, number[]>();
+  for (const n of figures) {
+    const picture = SAME_PICTURE[n] ?? n;
+    tiles.set(picture, [...(tiles.get(picture) ?? []), n]);
+  }
+  const groups = [...tiles.values()];
+  return {
+    figures: groups.map((group) => group[0]),
+    figureAliases: Object.fromEntries(groups.filter((group) => group.length > 1).map(([first, ...rest]) => [first, rest])),
+  };
 }
 
 /** A chapter is complete once every lesson in it, the review included, is completed. */
@@ -171,6 +195,13 @@ learn.get("/glossary", async (c) => {
 
 // The trap drill (§54). Statements are lesson snapshots, served like the lesson's own trap step.
 learn.get("/traps", (c) => c.json({ items: trapRound(TRAP_POOL), pairs: TRAP_POOL.length }));
+// Practical exam drill (§55): one round of examiner commands, plus which commands this
+// learner already saved, so the end-of-round save button never adds a duplicate.
+learn.get("/practical", async (c) => {
+  const items = await getVocabItems(c.env.DB, c.get("userId"));
+  const saved = new Set(items.map((item) => item.term_it).filter((term) => COMMAND_TERMS.has(term)));
+  return c.json({ items: practicalRound(COMMAND_SETS), savedTerms: [...saved] });
+});
 
 // ── GET /api/learn/lessons/:lessonId ──────────────────────────────────────────
 learn.get("/lessons/:lessonId", async (c) => {
@@ -205,7 +236,7 @@ learn.get("/lessons/:lessonId", async (c) => {
       titleIt: lesson.titleIt,
       minutes: lesson.minutes,
       signs: lesson.signs,
-      figures: lesson.figures ?? [],
+      ...figureGallery(lesson.figures ?? []),
       steps: lesson.steps,
       stepCount: lesson.steps.length + practice.questions.length + 1,
       practice: practice.questions.map(({ content, row }) => ({

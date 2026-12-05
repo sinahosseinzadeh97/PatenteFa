@@ -32,7 +32,7 @@ window.App = window.App || {};
     if (currentScreen === 'lesson') {
       return { kind: 'screen', target: state.lessonReturnScreen || 'topics' };
     }
-    if (currentScreen === 'glossary' || currentScreen === 'traps') {
+    if (currentScreen === 'glossary' || currentScreen === 'traps' || currentScreen === 'practical') {
       return { kind: 'screen', target: 'topics' };
     }
     if (currentScreen === 'tutor') {

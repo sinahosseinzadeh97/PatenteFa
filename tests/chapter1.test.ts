@@ -275,3 +275,16 @@ test("every lesson shows its bank figures, and lesson text only cites figures th
     }
   }
 });
+
+test("the lesson gallery shows a repeated bank picture once, captioned with every figure number that uses it", async () => {
+  const { call } = setup();
+  const eccetto = await call("GET", "/learn/lessons/pannelli-categorie-eccetto");
+  assert.deepEqual(eccetto.body.lesson.figures, [926, 941, 954, 927, 962], "929 and 967 are the same picture as 927");
+  assert.deepEqual(eccetto.body.lesson.figureAliases, { 927: [929, 967] });
+  const irregular = await call("GET", "/learn/lessons/incroci-a-piu-bracci");
+  assert.ok(!irregular.body.lesson.figures.includes(659), "659 is the same drawing as 657");
+  assert.deepEqual(irregular.body.lesson.figureAliases, { 657: [659] });
+  const plain = await call("GET", "/learn/lessons/carreggiate-in-figura");
+  assert.deepEqual(plain.body.lesson.figureAliases, {}, "a lesson without repeats has no aliases");
+  assert.match(readFileSync("public/js/learn.js", "utf8"), /figureAliases/, "the gallery caption lists the aliases");
+});
