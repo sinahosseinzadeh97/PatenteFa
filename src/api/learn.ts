@@ -6,6 +6,7 @@
  *
  *   GET  /api/learn                          every chapter's route + today's path
  *   GET  /api/learn/glossary                 chapter 0 word list + which of its terms this user saved
+ *   GET  /api/learn/traps                    one trap-drill round (content only, nothing stored)
  *   GET  /api/learn/practical                one examiner-command drill round + which commands this user saved
  *   GET  /api/learn/lessons/:lessonId        lesson content + this user's progress
  *   POST /api/learn/lessons/:lessonId/progress   { step }            (monotonic)
@@ -54,11 +55,14 @@ import {
 } from "../lib/learning.js";
 import { practicalRound } from "../lib/practical-drill.js";
 import { nextMorningISO } from "../lib/srs.js";
+import { buildTrapPool, trapRound } from "../lib/trap-drill.js";
+import { RETIRED_QUESTIONS } from "../content/retired-questions.js";
 import { DRY_FRICTION, GRAVITY, REACTION_TIMES_S, SPEEDS_KMH, stoppingTable } from "../lib/stopping.js";
 
 const learn = new Hono<{ Bindings: AppEnv; Variables: AppVariables }>();
 
 const GLOSSARY_TERMS = new Set(GLOSSARY.flatMap((group) => group.terms.map((term) => term.it)));
+const TRAP_POOL = buildTrapPool(CHAPTERS, new Set(RETIRED_QUESTIONS.map((q) => q.sourceId)));
 const COMMAND_TERMS = new Set(COMMAND_SETS.flatMap((set) => set.commands.map((command) => command.it)));
 
 /** The explorer's numbers, computed once per isolate from the tested model. */
@@ -189,6 +193,8 @@ learn.get("/glossary", async (c) => {
   return c.json({ groups: GLOSSARY, savedTerms: [...saved] });
 });
 
+// The trap drill (§54). Statements are lesson snapshots, served like the lesson's own trap step.
+learn.get("/traps", (c) => c.json({ items: trapRound(TRAP_POOL), pairs: TRAP_POOL.length }));
 // Practical exam drill (§55): one round of examiner commands, plus which commands this
 // learner already saved, so the end-of-round save button never adds a duplicate.
 learn.get("/practical", async (c) => {
