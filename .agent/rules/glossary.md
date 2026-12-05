@@ -522,6 +522,33 @@ distance between the wheels of one axle («فاصله‌ی چرخ‌های یک 
 stays «ترمزِ دستی» even where it is a button: the lessons say so instead of changing the word. `cavalletto` is «پایه», never «جک»,
 because «جک» is the car jack (`martinetto`). `sospensioni` is «سیستمِ تعلیق»; one chapter 21 gloss adds «جلوبندی», left unchanged.
 
+## Practical exam (features.md §55, 2026-12-05)
+
+The words of the driving test itself: the examiner's commands in `src/content/practical.ts` and
+the «آزمونِ عملی» group of chapter 0. Iranian learners call the test «امتحانِ شهر» and the
+examiner «افسر»; those stay search aliases, never the headword.
+
+| Italiano | فارسی | Never write |
+|---|---|---|
+| esame di guida | آزمونِ عملی | |
+| esaminatore | ممتحن | |
+| autoscuola | آموزشگاهِ رانندگی | |
+| doppi comandi | ترمز و کلاچِ مربی | |
+| guida obbligatoria | جلسه‌ی اجباریِ رانندگی | |
+| manovra | مانور | |
+| parcheggio in parallelo | پارکِ موازی | |
+| parcheggio a pettine | پارکِ عمودی | |
+| parcheggio a spina di pesce | پارکِ مورب | |
+| accostare | کنار زدن | |
+| traversa | خیابانِ فرعی | |
+| uscita | خروجی | |
+| partenza in salita | راه افتادن در سربالایی | |
+| frenata di precisione | ایستادن در نقطه‌ی معین | |
+| livello dell'olio | سطحِ روغن | |
+| promosso / bocciato | قبول / رد | |
+
+`istruttore di guida` = مربیِ رانندگی and `foglio rosa` = مجوزِ تمرینِ رانندگی follow the rows above.
+
 ## Open conflicts (content not yet aligned)
 
 Recorded 2026-11-14. Each one moves into «Never write» once the content is fixed.

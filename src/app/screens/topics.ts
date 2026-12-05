@@ -21,6 +21,17 @@ export function renderTopicsScreen(): string {
           <span class="chapter-toggle" aria-hidden="true"><svg class="ui-icon"><use href="#i-chevron-left"/></svg></span>
         </span>
       </button>
+      <button type="button" class="chapter-card glossary-entry" onclick="App.showScreen('practical')">
+        <span class="chapter-head">
+          <span class="chapter-badge" aria-hidden="true"><svg class="ui-icon"><use href="#i-audio"/></svg></span>
+          <span class="chapter-head-copy">
+            <span class="chapter-kicker">بعد از تئوری</span>
+            <span class="chapter-title">آزمونِ عملی</span>
+            <span class="glossary-entry-hint">دستورهای ممتحن را به ایتالیایی بشنو و معنایشان را تمرین کن، و ببین روزِ آزمون چه می‌گذرد.</span>
+          </span>
+          <span class="chapter-toggle" aria-hidden="true"><svg class="ui-icon"><use href="#i-chevron-left"/></svg></span>
+        </span>
+      </button>
       <div id="learn-chapter" class="learn-chapter" aria-live="polite"><div class="loading-state"><div class="skeleton-line wide"></div><div class="skeleton-line"></div></div></div>
     </section>
 

@@ -6,6 +6,7 @@
  *
  *   GET  /api/learn                          every chapter's route + today's path
  *   GET  /api/learn/glossary                 chapter 0 word list + which of its terms this user saved
+ *   GET  /api/learn/practical                one examiner-command drill round + which commands this user saved
  *   GET  /api/learn/lessons/:lessonId        lesson content + this user's progress
  *   POST /api/learn/lessons/:lessonId/progress   { step }            (monotonic)
  *   POST /api/learn/lessons/:lessonId/answer     { questionId, answer } (first answer wins)
@@ -39,6 +40,7 @@ import {
   saveLessonStep,
 } from "../db/learning-queries.js";
 import { GLOSSARY } from "../content/glossary.js";
+import { COMMAND_SETS } from "../content/practical.js";
 import { getQuestionById, getVocabItems, replaceActiveExamSession } from "../db/queries.js";
 import {
   PRACTICE_SET_SIZE,
@@ -50,12 +52,14 @@ import {
   resolvePracticeQuestions,
   summarizeLessons,
 } from "../lib/learning.js";
+import { practicalRound } from "../lib/practical-drill.js";
 import { nextMorningISO } from "../lib/srs.js";
 import { DRY_FRICTION, GRAVITY, REACTION_TIMES_S, SPEEDS_KMH, stoppingTable } from "../lib/stopping.js";
 
 const learn = new Hono<{ Bindings: AppEnv; Variables: AppVariables }>();
 
 const GLOSSARY_TERMS = new Set(GLOSSARY.flatMap((group) => group.terms.map((term) => term.it)));
+const COMMAND_TERMS = new Set(COMMAND_SETS.flatMap((set) => set.commands.map((command) => command.it)));
 
 /** The explorer's numbers, computed once per isolate from the tested model. */
 const STOPPING_MODEL = {
@@ -183,6 +187,14 @@ learn.get("/glossary", async (c) => {
   const items = await getVocabItems(c.env.DB, c.get("userId"));
   const saved = new Set(items.map((item) => item.term_it).filter((term) => GLOSSARY_TERMS.has(term)));
   return c.json({ groups: GLOSSARY, savedTerms: [...saved] });
+});
+
+// Practical exam drill (§55): one round of examiner commands, plus which commands this
+// learner already saved, so the end-of-round save button never adds a duplicate.
+learn.get("/practical", async (c) => {
+  const items = await getVocabItems(c.env.DB, c.get("userId"));
+  const saved = new Set(items.map((item) => item.term_it).filter((term) => COMMAND_TERMS.has(term)));
+  return c.json({ items: practicalRound(COMMAND_SETS), savedTerms: [...saved] });
 });
 
 // ── GET /api/learn/lessons/:lessonId ──────────────────────────────────────────
