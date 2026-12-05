@@ -21,6 +21,17 @@ export function renderTopicsScreen(): string {
           <span class="chapter-toggle" aria-hidden="true"><svg class="ui-icon"><use href="#i-chevron-left"/></svg></span>
         </span>
       </button>
+      <button type="button" class="chapter-card glossary-entry" onclick="App.showScreen('traps')">
+        <span class="chapter-head">
+          <span class="chapter-badge" aria-hidden="true"><svg class="ui-icon"><use href="#i-target"/></svg></span>
+          <span class="chapter-head-copy">
+            <span class="chapter-kicker">تمرین ویژه، کنار درس‌ها</span>
+            <span class="chapter-title">تله‌های کلمه‌ای</span>
+            <span class="glossary-entry-hint">کلمه‌هایی مثل <bdi dir="ltr" lang="it">sempre</bdi>، <bdi dir="ltr" lang="it">solo</bdi> و <bdi dir="ltr" lang="it">non</bdi> جواب را تعیین نمی‌کنند. با جمله‌های واقعی بانک تمرین کن و جمله‌ی جفتش را با جواب برعکس ببین.</span>
+          </span>
+          <span class="chapter-toggle" aria-hidden="true"><svg class="ui-icon"><use href="#i-chevron-left"/></svg></span>
+        </span>
+      </button>
       <div id="learn-chapter" class="learn-chapter" aria-live="polite"><div class="loading-state"><div class="skeleton-line wide"></div><div class="skeleton-line"></div></div></div>
     </section>
 
