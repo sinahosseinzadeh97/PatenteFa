@@ -3016,3 +3016,42 @@ button.home-metric:hover { border-color: var(--accent); background: var(--accent
 .classify-verdict.is-right { background: var(--go-dim); }
 .classify-verdict.is-wrong { background: var(--stop-dim); }
 .rd-band { fill: none; stroke: #2f323c; stroke-width: 20; }
+
+/* Practical exam (§55): examiner-command drill, phrases, sourced guide; rows reuse .term-*, feedback reuses .practice-feedback */
+.practical-block { margin-bottom: 28px; }
+.practical-lead, .drill-intro { margin: 0 0 12px; font-size: .88rem; line-height: 1.9; }
+.drill-honest { margin: 10px 0 0; color: var(--ink-muted); font-size: .72rem; line-height: 1.8; }
+.drill-body { padding: 14px; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--surface); }
+.drill-start, .drill-next, .practical-glossary { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
+.drill-next { justify-content: space-between; }
+.drill-progress { margin: 0 0 10px; color: var(--ink-muted); font-size: .76rem; font-weight: 700; }
+.drill-prompt { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 14px; }
+.drill-listen { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.drill-reveal { align-self: center; min-height: 44px; padding: 6px 10px; border: 0; background: none; color: var(--accent); font: inherit; font-size: .78rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.drill-it { margin: 0; padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--surface-2); font-family: 'Public Sans', system-ui, sans-serif; font-size: 1.05rem; font-weight: 600; line-height: 1.6; text-align: left; overflow-wrap: anywhere; }
+.drill-choices { display: grid; gap: 8px; }
+.drill-choice { min-height: 48px; padding: 10px 12px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2); color: var(--ink); font: inherit; font-size: .9rem; line-height: 1.7; text-align: right; cursor: pointer; }
+.drill-choice:hover:not(:disabled) { border-color: var(--accent); }
+.drill-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.drill-choice:disabled { cursor: default; opacity: .7; }
+.drill-choice.is-right { opacity: 1; border-color: var(--go); background: var(--go-dim); }
+.drill-choice.is-wrong { opacity: 1; border-color: var(--stop); background: var(--stop-dim); }
+.drill-choice .ui-icon { flex: 0 0 auto; width: 16px; height: 16px; stroke-width: 2.8; }
+.drill-choice.is-right .ui-icon { color: var(--go-light); }
+.drill-choice.is-wrong .ui-icon { color: var(--stop-light); }
+.drill-body .practice-feedback { margin-top: 14px; }
+.drill-body .feedback-verdict:last-child { margin-bottom: 0; }
+.drill-score { margin: 0 0 10px; font-size: .95rem; line-height: 1.8; }
+.guide-section { margin-bottom: 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--surface); }
+.guide-section summary { min-height: 48px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; font-size: .9rem; font-weight: 700; list-style: none; }
+.guide-section summary::-webkit-details-marker { display: none; }
+.guide-section summary .ui-icon { flex: 0 0 auto; width: 18px; height: 18px; color: var(--ink-muted); transition: transform 160ms ease; }
+.guide-section[open] summary .ui-icon { transform: rotate(180deg); }
+.guide-section summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.guide-points { margin: 0; padding: 0 30px 4px 14px; font-size: .86rem; line-height: 1.95; }
+.guide-points li { margin-bottom: 8px; }
+.guide-points bdi, .guide-sources a { font-family: 'Public Sans', sans-serif; }
+.guide-sources-label { margin: 4px 14px 2px; color: var(--ink-muted); font-size: .7rem; font-weight: 700; }
+.guide-sources { list-style: none; margin: 0; padding: 0 14px 12px; }
+.guide-sources li { margin-bottom: 4px; text-align: left; }
+.guide-sources a { color: var(--accent); font-size: .74rem; overflow-wrap: anywhere; }
