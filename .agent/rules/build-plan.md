@@ -53,7 +53,8 @@
 |---|---|
 | `TELEGRAM_BOT_TOKEN` | From @BotFather |
 | `TELEGRAM_WEBHOOK_SECRET` | Random string, verified on incoming webhook calls |
-| `OPENAI_API_KEY` | Translation/explanation/TTS-fallback calls |
+| `OPENAI_API_KEY` | Translation/explanation calls |
+| `ELEVENLABS_API_KEY` | Italian audio for devices without an Italian voice (`/api/tts`). Optional: unset, the route answers 503. Scope the key to text-to-speech and give it a credit quota. |
 | `ALLOWED_TELEGRAM_USER_IDS` | Comma-separated allow-list, up to ~4 IDs |
 | `LOG_CHANNEL_ID` | Private Telegram channel for the journal/backup job (§6) |
 | `MINI_APP_URL` | Public Worker URL, needed for the BotFather Menu Button and deep links |
@@ -69,7 +70,7 @@ Cloudflare free-tier is comfortably enough for this scale (≤4 users, a few ses
 4. **Exam engine** — start/answer/finish endpoints + the exam-runner screen matching §3's layout, correct pass/fail rule (≤3 wrong).
 5. **Results + translation** — results screen, per-question translate button, `translations_cache` wired up.
 6. **Review loop** — `review_queue` population on finish, morning cron + Telegram push, review-mode runner.
-7. **Vocabulary + TTS** — vocab CRUD screen, Web Speech "Ascolta" button, OpenAI TTS fallback flag.
+7. **Vocabulary + TTS** — vocab CRUD screen, Web Speech "Ascolta" button, ElevenLabs server-audio fallback (`/api/tts`).
 8. **Stats + journal/backup** — stats screen, nightly D1→JSON→channel backup job, per-session summary post to the log channel.
 9. **Polish + optional features from §11**, roughly in the priority order listed.
 

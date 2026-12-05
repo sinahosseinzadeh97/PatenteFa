@@ -201,6 +201,7 @@ import { tutor } from "./api/tutor.js";
 import { learn } from "./api/learn.js";
 import { readiness } from "./api/readiness.js";
 import { referral } from "./api/referral.js";
+import { tts } from "./api/tts.js";
 
 api.route("/exam", exam);
 api.route("/translate", translate);
@@ -217,6 +218,7 @@ api.route("/tutor", tutor);
 api.route("/learn", learn);
 api.route("/readiness", readiness);
 api.route("/referral", referral);
+api.route("/tts", tts);
 
 app.route("/api", api);
 
