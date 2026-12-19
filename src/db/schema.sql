@@ -254,3 +254,15 @@ CREATE TABLE IF NOT EXISTS referrals (
   rewarded_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals(referrer_user_id);
+
+-- Reviewed sign identities the AI explains from (migration 0009). Seeded by
+-- scripts/generate-sign-meanings.ts; kept here so local and test databases
+-- have the same tables as production.
+CREATE TABLE IF NOT EXISTS sign_meanings (
+  image_url  TEXT PRIMARY KEY,
+  slug       TEXT NOT NULL,
+  name_it    TEXT NOT NULL,
+  name_fa    TEXT NOT NULL,
+  meaning_fa TEXT NOT NULL,
+  created_at TEXT DEFAULT (datetime('now'))
+);

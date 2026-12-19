@@ -307,25 +307,39 @@ export async function notifyAdminNewUserRequest(
   });
 }
 
+/**
+ * Upload a file. The caption is parsed as HTML. Returns whether Telegram
+ * accepted it, so a caller can raise an alert instead of failing silently.
+ */
 export async function sendDocument(
   token: string,
   chatId: number | string,
   filename: string,
   content: string,
   caption?: string
-): Promise<void> {
+): Promise<boolean> {
   const form = new FormData();
   form.append("chat_id", String(chatId));
   form.append("document", new Blob([content], { type: "application/json" }), filename);
-  if (caption) form.append("caption", caption);
+  if (caption) {
+    form.append("caption", caption);
+    form.append("parse_mode", "HTML");
+  }
 
-  const res = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
-    method: "POST",
-    body: form,
-  });
-  if (!res.ok) {
-    const body = await res.text();
-    console.error("Telegram sendDocument failed:", res.status, body);
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
+      method: "POST",
+      body: form,
+    });
+    if (!res.ok) {
+      const body = await res.text();
+      console.error("Telegram sendDocument failed:", res.status, body);
+      return false;
+    }
+    return true;
+  } catch (e) {
+    console.error("Telegram sendDocument failed:", e);
+    return false;
   }
 }
 
