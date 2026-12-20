@@ -254,6 +254,7 @@ App.renderRichText = function(el, text) {
     if (name === 'stats')   App.loadStats();
     if (name === 'signs')   App.loadSigns();
     if (name === 'glossary' && typeof App.loadGlossary === 'function') App.loadGlossary();
+    if (name === 'traps' && typeof App.loadTraps === 'function') App.loadTraps();
     if (name === 'reels')   App.loadReels();
     if (name === 'admin')   App.loadAdminData();
     if (name === 'profile') App.loadProfile();
@@ -876,7 +877,7 @@ App.renderRichText = function(el, text) {
     try { data = ev.event_data ? JSON.parse(ev.event_data) : {}; } catch (e) {}
     var screenLabels = {
       home: 'خانه', topics: 'فصل‌ها', exam: 'آزمون', results: 'نتیجه',
-      tutor: 'مربی', vocab: 'واژگان', signs: 'تابلوها', stats: 'آمار', glossary: 'واژه‌های تخصصی',
+      tutor: 'مربی', vocab: 'واژگان', signs: 'تابلوها', stats: 'آمار', glossary: 'واژه‌های تخصصی', traps: 'تله‌های کلمه‌ای',
       profile: 'پروفایل', support: 'پشتیبانی', reels: 'مرور سریع', admin: 'مدیریت'
     };
     var screen = screenLabels[data.screen] || data.screen || 'نامشخص';

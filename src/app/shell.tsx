@@ -25,6 +25,7 @@ import { renderSignsScreen } from "./screens/signs.js";
 import { renderSupportScreen } from "./screens/support.js";
 import { renderLessonScreen } from "./screens/lesson.js";
 import { renderGlossaryScreen } from "./screens/glossary.js";
+import { renderTrapsScreen } from "./screens/traps.js";
 import { renderPracticalScreen } from "./screens/practical.js";
 import {
   renderIconSprite,
@@ -59,6 +60,7 @@ function buildScreens(): string {
     renderSupportScreen(),
     renderLessonScreen(),
     renderGlossaryScreen(),
+    renderTrapsScreen(),
     renderPracticalScreen(),
   ].join("\n");
 }
@@ -135,6 +137,7 @@ window.onerror = function(msg, url, line, col, err) {
 <script src="/js/road.js"></script>
 <script src="/js/learn.js"></script>
 <script src="/js/glossary.js"></script>
+<script src="/js/traps.js"></script>
 <script src="/js/practical.js"></script>
 </body>
 </html>`;

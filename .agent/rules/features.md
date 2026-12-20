@@ -653,6 +653,12 @@ Codice della Strada artt. 40, 148, 154 (Normattiva, testo vigente, agg. 24/04/20
 - **Known gap (shortcut in `handleStart`):** a friend who opens the Mini App before pressing Start is not counted. Fix with the Mini App's `start_param` if it shows up in practice.
 - **Deploy:** needs `npm run db:migrate:remote` for 0020 before or with the Worker deploy.
 
+## 54. Trap drill «تله‌های کلمه‌ای» (2026-12-01)
+
+- **What:** a card under chapter 0 in the «آموزش» tab opens a drill of 10 real bank statements. The learner answers VERO/FALSO; the feedback gives the curated «چرا؟», then the statement's **twin**: the other statement of the same lesson trap step, which shares the tempting word but has the opposite answer, with its verdict, translation and the step's takeaway. A button opens the lesson at that trap step; Back returns to the same statement. The end shows the score and offers another 10.
+- **Where:** `src/lib/trap-drill.ts` (pure: `buildTrapPool`, `trapRound`), `GET /api/learn/traps` in `src/api/learn.ts`, `public/js/traps.js` (renders with `App.lessonHtml` from `learn.js`), `src/app/screens/traps.ts`, the card in `src/app/screens/topics.ts`, `traps` in `navigation.js` (Back → topics). Tests: `tests/trap-drill.test.ts`.
+- **Rules future changes must keep:** content comes only from lesson `trap` steps, served as the lesson serves them (snapshots, no AI). Every trap step must stay one VERO + one FALSO (§21.2); the test pins that every step becomes a pair. A pair touching a retired question (§51) is left out whole, twin included. A round takes statements from different pairs, so a twin shown as feedback is never asked later in the same round. The translation stays hidden until the learner opens «کمک». **Nothing is stored:** no answers, no review queue, no readiness (§52) — the summary says so. Adding storage is a separate decision.
+
 ## 55. Practical exam: examiner-command drill and guide (2026-12-05)
 
 (§54 is taken by the trap drill, PR #56.)
