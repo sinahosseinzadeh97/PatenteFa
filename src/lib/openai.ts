@@ -1,7 +1,7 @@
 /**
  * src/lib/openai.ts
  * OpenAI API wrapper for translation, explanation, and vocabulary suggestions.
- * Model name comes from env var OPENAI_MODEL (default: gpt-4o-mini).
+ * Model name comes from env var OPENAI_MODEL (default: gpt-6-luna).
  * Never used to invent exam questions — only for translation/explanation/vocab.
  * Every exported call checks the caller's budget first (src/lib/ai-budget.ts).
  */
@@ -50,8 +50,10 @@ export interface Env {
   OPENAI_VISION_MODEL?: string;
 }
 
+// gpt-4o and gpt-4o-mini shut down on 2027-01-14; OpenAI names gpt-6-luna as
+// the replacement for both (developers.openai.com/api/docs/deprecations).
 function model(env: Env): string {
-  return env.OPENAI_MODEL ?? "gpt-4o-mini";
+  return env.OPENAI_MODEL ?? "gpt-6-luna";
 }
 
 /**
@@ -64,11 +66,35 @@ function model(env: Env): string {
  *   q4741 (T-junction figure)     — mini: "C is turning left" (it isn't);
  *                                     4o: "C yields to B coming from the right" ✓
  *
- * Text questions stay on mini — they were never the problem, and they're ~3k of
- * the bank. Falls back to the text model if someone explicitly unsets this.
+ * Text questions stay on the small model — they were never the problem, and
+ * they're ~3k of the bank. Falls back to the text model if someone explicitly
+ * unsets this.
+ *
+ * gpt-4o shuts down 2027-01-14. Images move one tier up from the text model
+ * (gpt-6.1-terra, still cheaper than gpt-4o) to keep that measured gap. On
+ * 2026-12-20, scripts/probe-openai-models.ts saw it read sign 279 as DESTRA
+ * without the stored name, where gpt-4o said SINISTRA 3/3. That was one run.
  */
 function visionModel(env: Env): string {
-  return env.OPENAI_VISION_MODEL ?? "gpt-4o";
+  return env.OPENAI_VISION_MODEL ?? "gpt-6.1-terra";
+}
+
+/**
+ * Sampling and length fields for one chat completion.
+ *
+ * The gpt-6 models reason by default ("medium"), and reasoning tokens are
+ * charged against max_completion_tokens: the 100-token vocab budget would come
+ * back empty. "none" makes them answer directly, like the gpt-4o calls these
+ * budgets were tuned for. max_tokens is deprecated, and o-series reasoning
+ * models reject it.
+ *
+ * shortcut: the gpt-4 branch only lets the code and the OPENAI_MODEL secret
+ * change in either order; delete it once production is off gpt-4o (2027-01-14).
+ */
+export function generationParams(model: string, temperature: number, maxTokens: number) {
+  return model.startsWith("gpt-4")
+    ? { temperature, max_tokens: maxTokens }
+    : { reasoning_effort: "none", temperature, max_completion_tokens: maxTokens };
 }
 
 /**
@@ -104,11 +130,17 @@ export function resolveImageUrl(
   }
 }
 
+// USD per 1M tokens [input, output], standard tier (OpenAI pricing, Dec 2026).
+// Anything unlisted is priced as gpt-4o, the most expensive model used here.
+const PRICES: [string, number, number][] = [
+  ["gpt-4o-mini", 0.15, 0.6],
+  ["gpt-6-luna", 0.1, 0.5],
+  ["gpt-6.1-terra", 1, 5],
+];
+
 export function calculateCost(model: string, promptTokens: number, completionTokens: number): number {
-  if (model.includes("gpt-4o-mini")) {
-    return (promptTokens * 0.15 + completionTokens * 0.60) / 1_000_000;
-  }
-  return (promptTokens * 2.50 + completionTokens * 10.00) / 1_000_000;
+  const [, input, output] = PRICES.find(([name]) => model.includes(name)) ?? ["", 2.5, 10];
+  return (promptTokens * input + completionTokens * output) / 1_000_000;
 }
 
 /**
@@ -272,8 +304,7 @@ ${
             translationUserMessage,
           ],
           response_format: { type: "json_object" },
-          temperature: 0.4, // §17.3
-          max_tokens: 250,
+          ...generationParams(currentModel, 0.4, 250), // §17.3 temperature
         }),
     callOpenAI({
       // §20.1: image questions escalate to the vision model — mini misreads signs.
@@ -283,10 +314,9 @@ ${
         withImage(explanationUserText, "high"),
       ],
       response_format: { type: "json_object" },
-      temperature: 0.2,
       // Image answers must name the sign before reasoning — that costs tokens the
       // old text-only budget didn't allow for.
-      max_tokens: imageUrl ? 600 : 500,
+      ...generationParams(imageUrl ? explanationModel : currentModel, 0.2, imageUrl ? 600 : 500),
     }),
   ]);
 
@@ -373,8 +403,7 @@ export async function suggestVocabTranslation(
           content: `ترجمه فارسی این اصطلاح ایتالیایی مرتبط با قوانین راهنمایی و رانندگی: "${termIt}"`,
         },
       ],
-      temperature: 0.2,
-      max_tokens: 100,
+      ...generationParams(currentModel, 0.2, 100),
     }),
   });
 
@@ -674,8 +703,9 @@ ${
     body: JSON.stringify({
       model: currentModel,
       messages: [{ role: "system", content: systemPrompt }, userMessage],
-      temperature: 0.2, // lower = fewer invented rules
-      max_tokens: 1100, // four sections need room; truncation is what reads as "vague"
+      // Low temperature = fewer invented rules. Four sections need 1100 tokens;
+      // truncation is what reads as "vague".
+      ...generationParams(currentModel, 0.2, 1100),
     }),
   });
 
@@ -820,8 +850,7 @@ ${coverageTokens.join("، ")}
       { role: "user", content: userPrompt },
     ],
     response_format: { type: "json_object" },
-    temperature: 0.2,
-    max_tokens: maxTokens,
+    ...generationParams(currentModel, 0.2, maxTokens),
   });
   await logUsage(initialData, "grammar_analyze");
 
@@ -862,8 +891,7 @@ ${coverageTokens.join("، ")}
         },
       ],
       response_format: { type: "json_object" },
-      temperature: 0.1,
-      max_tokens: Math.min(1800, Math.max(500, missing.length * 55)),
+      ...generationParams(currentModel, 0.1, Math.min(1800, Math.max(500, missing.length * 55))),
     });
     await logUsage(repairData, "grammar_vocab_repair");
 
@@ -949,8 +977,7 @@ export async function chatWithTutor(
     body: JSON.stringify({
       model: currentModel,
       messages,
-      temperature: 0.3,
-      max_tokens: 600,
+      ...generationParams(currentModel, 0.3, 600),
     }),
   });
 

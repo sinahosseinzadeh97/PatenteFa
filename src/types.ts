@@ -13,7 +13,7 @@ export interface AppEnv {
   TELEGRAM_WEBHOOK_SECRET: string;
   OPENAI_API_KEY: string;
   OPENAI_MODEL: string;
-  /** §20.1: model for image (sign/diagram) questions. Default gpt-4o — mini misreads signs. */
+  /** §20.1: model for image (sign/diagram) questions. Default gpt-6.1-terra — the small model misreads signs. */
   OPENAI_VISION_MODEL?: string;
   OPENAI_REVIEW_MODEL?: string;
   ALLOWED_TELEGRAM_USER_IDS: string;

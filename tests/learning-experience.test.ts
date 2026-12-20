@@ -5,7 +5,9 @@ import test from "node:test";
 import { renderExamScreen } from "../src/app/screens/exam.js";
 import {
   analyzeGrammar,
+  calculateCost,
   explainTheory,
+  generationParams,
   hasCompleteVocabularyCoverage,
   resolveImageUrl,
   signAnchorBlock,
@@ -21,9 +23,25 @@ const env: Env = {
 };
 
 type OpenAIRequest = {
-  max_tokens?: number;
+  max_completion_tokens?: number;
   messages?: Array<{ role: string; content: unknown }>;
 };
+
+test("gpt-6 models answer without reasoning; gpt-4o keeps its old request shape", () => {
+  // Reasoning tokens count against max_completion_tokens: without "none" the
+  // 100-token vocab call would come back empty.
+  assert.deepEqual(generationParams("gpt-6-luna", 0.2, 100), {
+    reasoning_effort: "none",
+    temperature: 0.2,
+    max_completion_tokens: 100,
+  });
+  // Production may still be on gpt-4o-mini when this deploys; it must not change.
+  assert.deepEqual(generationParams("gpt-4o-mini", 0.2, 100), { temperature: 0.2, max_tokens: 100 });
+  assert.equal(calculateCost("gpt-6-luna", 1_000_000, 1_000_000), 0.6);
+  assert.equal(calculateCost("gpt-6.1-terra", 1_000_000, 1_000_000), 6);
+  assert.equal(calculateCost("gpt-4o-mini", 1_000_000, 1_000_000), 0.75);
+  assert.equal(calculateCost("gpt-4o", 1_000_000, 1_000_000), 12.5);
+});
 
 function responseWithContent(content: string): Response {
   return new Response(
@@ -85,7 +103,7 @@ test("translation explanations are prompted for first-read clarity", async (t) =
   assert.match(prompt, /واژه(?:‌| )های روزمره|زبان روزمره/);
   assert.match(prompt, /هر جمله.*یک مفهوم|یک مفهوم.*هر جمله/);
   assert.match(prompt, /مثال/);
-  assert.ok((explanationRequest?.max_tokens ?? 0) >= 450);
+  assert.ok((explanationRequest?.max_completion_tokens ?? 0) >= 450);
 });
 
 test("a cached translation can regenerate only its explanation", async (t) => {
@@ -178,8 +196,8 @@ test("image-backed learning prompts keep the verified sign identity and usable i
 
   const imageRequests = requests.filter((request) => Array.isArray(request.messages?.[1]?.content));
   assert.equal(imageRequests.length, 3);
-  assert.equal(imageRequests[1]?.max_tokens, 600);
-  assert.equal(imageRequests[2]?.max_tokens, 1100);
+  assert.equal(imageRequests[1]?.max_completion_tokens, 600);
+  assert.equal(imageRequests[2]?.max_completion_tokens, 1100);
   assert.match(JSON.stringify(imageRequests), /DARE PRECEDENZA/);
 });
 
@@ -259,7 +277,7 @@ test("grammar scans a long sentence through its final vocabulary item and repair
   assert.match(firstPrompt, /ابتدا تا انتها|اولین.*آخرین/s);
   assert.match(firstPrompt, /همه.*واژه|تمام.*واژه/s);
   assert.doesNotMatch(firstPrompt, /فقط آنهایی که یادگیری‌شان واقعاً کمک می‌کند/);
-  assert.ok((requests[0]?.max_tokens ?? 0) >= 1200);
+  assert.ok((requests[0]?.max_completion_tokens ?? 0) >= 1200);
   assert.ok(requests.length >= 2, "an incomplete first result must trigger a coverage repair call");
   assert.match(
     result.vocab_suggestions.find((item) => item.term_it.startsWith("deve"))?.term_it ?? "",
