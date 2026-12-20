@@ -32,7 +32,7 @@
 
 import { readFileSync, writeFileSync, existsSync } from "fs";
 import { join } from "path";
-import { resolveImageUrl } from "../src/lib/openai.js";
+import { generationParams, resolveImageUrl } from "../src/lib/openai.js";
 
 const ROOT = process.cwd();
 const BANK = join(ROOT, "data", "quizPatenteB2023.json");
@@ -55,7 +55,7 @@ function readDevVars(): Record<string, string> {
 }
 const vars = readDevVars();
 const API_KEY = process.env.OPENAI_API_KEY ?? vars.OPENAI_API_KEY;
-const MODEL = process.env.OPENAI_VISION_MODEL ?? vars.OPENAI_VISION_MODEL ?? "gpt-4o";
+const MODEL = process.env.OPENAI_VISION_MODEL ?? vars.OPENAI_VISION_MODEL ?? "gpt-6.1-terra";
 const BASE = (process.env.MINI_APP_URL ?? vars.MINI_APP_URL ?? "").replace(/\/$/, "");
 if (!API_KEY) throw new Error("OPENAI_API_KEY not found (env or .dev.vars)");
 if (!BASE) throw new Error("MINI_APP_URL not found (env or .dev.vars)");
@@ -161,8 +161,7 @@ ${veroBlock}
         },
       ],
       response_format: { type: "json_object" },
-      temperature: 0.2,
-      max_tokens: 400,
+      ...generationParams(MODEL, 0.2, 400),
     }),
   });
   if (!res.ok) throw new Error(`OpenAI ${res.status}: ${await res.text()}`);

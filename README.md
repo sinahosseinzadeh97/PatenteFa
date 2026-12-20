@@ -87,7 +87,7 @@ Cloudflare:
 | **Routing** | Hono |
 | **Data** | D1 (SQLite), R2, KV |
 | **Frontend** | Vanilla JS + CSS, no framework, no build step · light/dark follows Telegram |
-| **AI** | OpenAI — `gpt-4o-mini` for text, `gpt-4o` for sign images |
+| **AI** | OpenAI — `gpt-6-luna` for text, `gpt-6.1-terra` for sign images (gpt-4o / gpt-4o-mini shut down 2027-01-14) |
 | **Scale** | 7,139 questions · 3,983 with images · 25 chapters |
 
 ---
@@ -149,8 +149,8 @@ cp .dev.vars.example .dev.vars
 | `TELEGRAM_BOT_TOKEN` | @BotFather → `/newbot` |
 | `TELEGRAM_WEBHOOK_SECRET` | Any random string (e.g. `openssl rand -hex 32`) |
 | `OPENAI_API_KEY` | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) |
-| `OPENAI_MODEL` | Recommended: `gpt-4o-mini` |
-| `OPENAI_VISION_MODEL` | Optional. Used only for questions with a sign/diagram image, where `gpt-4o-mini` misreads the picture. Default: `gpt-4o` |
+| `OPENAI_MODEL` | Recommended: `gpt-6-luna`. Check a new value with `scripts/probe-openai-models.ts` before setting it |
+| `OPENAI_VISION_MODEL` | Optional. Used only for questions with a sign/diagram image, where the small text model misreads the picture. Default: `gpt-6.1-terra` |
 | `ALLOWED_TELEGRAM_USER_IDS` | Legacy/bootstrap allow-list. The first ID is the admin fallback. |
 | `PRIMARY_ADMIN_TELEGRAM_USER_ID` | Your numeric Telegram ID; the only account allowed to load or call admin features. |
 | `LOG_CHANNEL_ID` | Create a private channel, add the bot as admin, get the channel ID |
