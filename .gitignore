@@ -11,6 +11,11 @@ data/
 # next one.
 scratch/
 
+# The owner's personal context for AI agents. Agents read it from this path on
+# the owner's machine; it describes private finances and plans, so it is never
+# published. (It was tracked until December 2026; see the PR that removed it.)
+.agent/rules/sina-context.md
+
 # Editor / tooling state — personal, not project.
 .obsidian/
 .cursor/
